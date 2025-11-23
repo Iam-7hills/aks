@@ -4,15 +4,15 @@ metadata:
   name: apps-ingress
   namespace: default
   annotations:
-    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
 spec:
   ingressClassName: nginx
-
   rules:
   - host: www.iam7hills.com
     http:
       paths:
-      - path: /first_app
+      - path: /first_app(/|$)(.*)
         pathType: Prefix
         backend:
           service:
@@ -20,7 +20,7 @@ spec:
             port:
               number: 80
 
-      - path: /second_app
+      - path: /second_app(/|$)(.*)
         pathType: Prefix
         backend:
           service:
@@ -28,10 +28,19 @@ spec:
             port:
               number: 80
 
-      - path: /third_app
+      - path: /third_app(/|$)(.*)
         pathType: Prefix
         backend:
           service:
             name: third-app-svc
+            port:
+              number: 80
+
+      # Dedicated path for App Gateway health probe
+      - path: /healthz
+        pathType: Prefix
+        backend:
+          service:
+            name: first-app-svc   # Can point to any lightweight service
             port:
               number: 80
